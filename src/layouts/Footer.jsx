@@ -20,7 +20,7 @@ export default function Footer() {
   return (
     <footer className="bg-charcoal text-cream-light mt-auto">
       {/* Top Newsletter / CTA banner */}
-      <div className="mx-auto max-w-7xl px-4 pt-10 md:px-8">
+      <div className="mx-auto max-w-[1800px] px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16">
         <div className="bg-[#EBF3FE] border border-blue-100 rounded-xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4">
             <div className="rounded-xl bg-accent text-white p-3.5 shrink-0 flex items-center justify-center shadow-md shadow-accent/15">
@@ -51,7 +51,7 @@ export default function Footer() {
       </div>
 
       {/* Main Footer Links */}
-      <div className="mx-auto max-w-7xl px-4 py-12 md:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div className="mx-auto max-w-[1800px] px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
         
         {/* About & Socials */}
         <div className="flex flex-col gap-4">
@@ -113,6 +113,7 @@ export default function Footer() {
         <div>
           <h4 className="font-sans text-xs font-bold text-accent mb-4 tracking-wider uppercase">POLICIES</h4>
           <ul className="flex flex-col gap-3 text-xs text-slate-300 font-medium">
+            <li><Link to="/about" className="hover:text-accent transition-colors">About Us</Link></li>
             <li><Link to="/privacy-policy" className="hover:text-accent transition-colors">Privacy Policy</Link></li>
             <li><Link to="/terms-conditions" className="hover:text-accent transition-colors">Terms & Conditions</Link></li>
             <li><Link to="/return-policy" className="hover:text-accent transition-colors">Return Policy</Link></li>
@@ -146,7 +147,7 @@ export default function Footer() {
 
       {/* Bottom copyright banner */}
       <div className="bg-[#060b16] text-[11px] text-slate-400 border-t border-white/5 py-4">
-        <div className="mx-auto max-w-7xl px-4 md:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1800px] px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="font-medium">&copy; {new Date().getFullYear()} Garkoti E-Commerce. All Rights Reserved.</p>
           
           {/* Payment Badges */}

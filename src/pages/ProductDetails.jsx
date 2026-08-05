@@ -292,17 +292,39 @@ export default function ProductDetails() {
           {/* Availability Status */}
           <div className="flex items-center gap-1.5 text-xs">
             <span className="text-charcoal-light font-medium">Availability:</span>
-            {product.stockStatus === 'out_of_stock' ? (
-              <span className="text-red-600 font-extrabold uppercase">Out of Stock</span>
+            {product.stockStatus === 'out_of_stock' || product.quantity <= 0 ? (
+              <span className="text-red-600 font-extrabold uppercase tracking-wide">Out of Stock</span>
             ) : (
-              <span className="text-emerald-600 font-extrabold uppercase">
+              <span className="text-emerald-600 font-extrabold uppercase tracking-wide">
                 {product.stockStatus === 'low_stock' ? `Low Stock (Only ${product.quantity} left)` : 'In Stock'}
               </span>
             )}
           </div>
 
           {/* Quantity selector and Cart controls */}
-          {product.stockStatus !== 'out_of_stock' && (
+          {product.stockStatus === 'out_of_stock' || product.quantity <= 0 ? (
+            <div className="flex flex-col gap-3 border-t border-cream-dark pt-4 max-w-md">
+              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center">
+                <span className="text-xs font-extrabold text-red-700 uppercase tracking-wider block">Currently Out of Stock</span>
+                <p className="text-[11px] text-red-600 mt-1 font-medium">This product is out of stock. You can add it to your wishlist to receive updates when it's back in stock!</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  disabled
+                  className="flex h-11 flex-1 items-center justify-center rounded bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed uppercase tracking-wider"
+                >
+                  Out of Stock
+                </button>
+                <button
+                  onClick={handleWishlistToggle}
+                  className="flex h-11 w-11 items-center justify-center rounded border border-cream-dark hover:bg-cream-light transition-colors"
+                  title="Add to Wishlist"
+                >
+                  <Heart size={18} fill={inWishlist ? '#4F46E5' : 'none'} stroke={inWishlist ? '#4F46E5' : '#0f172a'} />
+                </button>
+              </div>
+            </div>
+          ) : (
             <div className="flex flex-wrap items-center gap-4 border-t border-cream-dark pt-4">
               <div className="flex items-center border border-cream-dark rounded bg-cream-light h-11">
                 <button
@@ -473,7 +495,7 @@ export default function ProductDetails() {
             <h3 className="font-serif text-lg sm:text-xl font-bold text-primary">Related Collections</h3>
             <p className="text-xs text-charcoal-light mt-0.5">Explore similar products in this category</p>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
             {relatedProducts.map((p) => (
               <ProductCard key={p._id} product={p} />
             ))}
@@ -488,7 +510,7 @@ export default function ProductDetails() {
             <h3 className="font-serif text-lg sm:text-xl font-bold text-primary">Recently Viewed</h3>
             <p className="text-xs text-charcoal-light mt-0.5">Your recently explored products catalog</p>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
             {recentlyViewed.map((p) => (
               <ProductCard key={p._id} product={p} />
             ))}

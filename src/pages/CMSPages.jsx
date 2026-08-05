@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useGlobal } from '../context/GlobalContext';
-import { Mail, Phone, MapPin, Send, HelpCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, HelpCircle, Loader2 } from 'lucide-react';
+import api from '../services/api';
 
 // ================= ABOUT US PAGE =================
 export function AboutUs() {
@@ -19,14 +20,26 @@ export function AboutUs() {
 export function ContactUs() {
   const { settings } = useGlobal();
 
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+  const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSuccess('Thank you! Your inquiry has been submitted. Our design consultants will contact you shortly.');
-    setForm({ name: '', email: '', subject: '', message: '' });
-    setTimeout(() => setSuccess(''), 6000);
+    setLoading(true);
+    setError('');
+    setSuccess('');
+    try {
+      const res = await api.post('/inquiries', form);
+      setSuccess(res.data?.message || 'Thank you! Your enquiry has been submitted and saved. Confirmation email sent!');
+      setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+      setTimeout(() => setSuccess(''), 8000);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to submit inquiry. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -37,11 +50,21 @@ export function ContactUs() {
         <h2 className="font-serif text-xl font-bold text-primary">Get In Touch</h2>
         <p className="text-xs text-charcoal-light">Send us details about your orders, accounts, or catalog questions.</p>
 
-        {success && <p className="text-xs text-emerald-600 font-bold">{success}</p>}
+        {success && (
+          <div className="rounded border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700 font-bold">
+            {success}
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded border border-red-200 bg-red-50 p-3 text-xs text-red-700 font-bold">
+            {error}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
           <div className="flex flex-col gap-1 text-xs">
-            <label className="font-bold text-charcoal-light uppercase">Name</label>
+            <label className="font-bold text-charcoal-light uppercase">Name *</label>
             <input
               type="text"
               required
@@ -51,7 +74,7 @@ export function ContactUs() {
             />
           </div>
           <div className="flex flex-col gap-1 text-xs">
-            <label className="font-bold text-charcoal-light uppercase">Email</label>
+            <label className="font-bold text-charcoal-light uppercase">Email *</label>
             <input
               type="email"
               required
@@ -62,19 +85,31 @@ export function ContactUs() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-1 text-xs">
-          <label className="font-bold text-charcoal-light uppercase">Subject</label>
-          <input
-            type="text"
-            required
-            value={form.subject}
-            onChange={(e) => setForm({ ...form, subject: e.target.value })}
-            className="rounded border border-cream-dark p-2 bg-cream-light focus:outline-none"
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex flex-col gap-1 text-xs">
+            <label className="font-bold text-charcoal-light uppercase">Phone Number</label>
+            <input
+              type="tel"
+              placeholder="+91-9999999999"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              className="rounded border border-cream-dark p-2 bg-cream-light focus:outline-none"
+            />
+          </div>
+          <div className="flex flex-col gap-1 text-xs">
+            <label className="font-bold text-charcoal-light uppercase">Subject *</label>
+            <input
+              type="text"
+              required
+              value={form.subject}
+              onChange={(e) => setForm({ ...form, subject: e.target.value })}
+              className="rounded border border-cream-dark p-2 bg-cream-light focus:outline-none"
+            />
+          </div>
         </div>
 
         <div className="flex flex-col gap-1 text-xs">
-          <label className="font-bold text-charcoal-light uppercase">Inquiry Message</label>
+          <label className="font-bold text-charcoal-light uppercase">Inquiry Message *</label>
           <textarea
             rows={5}
             required
@@ -86,10 +121,20 @@ export function ContactUs() {
 
         <button
           type="submit"
-          className="rounded bg-primary hover:bg-primary-dark text-cream-light py-2 px-6 text-xs font-bold transition-all shadow flex items-center justify-center gap-1.5 self-start"
+          disabled={loading}
+          className="rounded bg-primary hover:bg-primary-dark text-cream-light py-2.5 px-6 text-xs font-bold transition-all shadow flex items-center justify-center gap-1.5 self-start disabled:opacity-50"
         >
-          <Send size={13} />
-          <span>Submit Inquiry</span>
+          {loading ? (
+            <>
+              <Loader2 size={13} className="animate-spin" />
+              <span>Submitting...</span>
+            </>
+          ) : (
+            <>
+              <Send size={13} />
+              <span>Submit Inquiry</span>
+            </>
+          )}
         </button>
       </form>
 

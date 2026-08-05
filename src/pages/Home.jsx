@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Flame, ShieldCheck, Truck, RotateCcw, Award } from 'lucide-react';
+import { ArrowRight, Flame, ShieldCheck, Truck, RotateCcw, Award, PlayCircle, Sparkles } from 'lucide-react';
 import { useGlobal } from '../context/GlobalContext';
 import ProductCard from '../components/ProductCard';
 import CountDownTimer from '../components/CountDownTimer';
 import api from '../services/api';
 
 export default function Home() {
-  const { categories } = useGlobal();
+  const { categories, settings } = useGlobal();
   const navigate = useNavigate();
 
   const [heroBanners, setHeroBanners] = useState([]);
@@ -21,9 +21,9 @@ export default function Home() {
     try {
       const [bannersRes, bestRes, trendRes, newRes] = await Promise.all([
         api.get('/banners?type=hero'),
-        api.get('/products?isBestSeller=true&limit=4'),
-        api.get('/products?isTrending=true&limit=4'),
-        api.get('/products?limit=4'),
+        api.get('/products?isBestSeller=true&limit=8'),
+        api.get('/products?isTrending=true&limit=8'),
+        api.get('/products?limit=8'),
       ]);
 
       setHeroBanners(bannersRes.data.data);
@@ -72,7 +72,7 @@ export default function Home() {
   return (
     <div className="flex flex-col gap-12 pb-12">
       {/* 1. HERO SLIDER */}
-      <section className="relative min-h-[520px] sm:min-h-[450px] md:h-[450px] w-full overflow-hidden rounded-xl bg-[#EAF3FF] border border-blue-50/50 shadow-sm">
+      <section className="relative min-h-[420px] sm:min-h-[450px] md:h-[480px] lg:h-[520px] xl:h-[560px] w-full overflow-hidden rounded-2xl bg-gradient-to-r from-[#EAF3FF] via-[#F4F8FE] to-[#EAF3FF] border border-blue-100/60 shadow-sm">
         {bannersToRender.map((banner, index) => (
           <div
             key={index}
@@ -189,6 +189,66 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 8.5 DYNAMIC PROMOTIONAL VIDEO ADS SHOWCASE SECTION */}
+      {settings?.videoAd?.enabled !== false && (settings?.videoAd?.videoUrl || settings?.videoAd?.title) && (
+        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B1528] via-[#1E293B] to-[#0B1528] text-white p-6 sm:p-10 shadow-xl border border-slate-700/50">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+            {/* Left: Video Player */}
+            <div className="w-full lg:w-3/5 rounded-xl overflow-hidden shadow-2xl border border-white/10 relative group bg-black aspect-video flex items-center justify-center">
+              {settings?.videoAd?.videoUrl ? (
+                settings.videoAd.videoUrl.includes('youtube.com') || settings.videoAd.videoUrl.includes('youtu.be') ? (
+                  <iframe
+                    src={settings.videoAd.videoUrl.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')}
+                    title="Promotional Video Ad"
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <video
+                    src={settings.videoAd.videoUrl}
+                    controls
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                )
+              ) : (
+                <div className="flex flex-col items-center justify-center p-8 text-center text-slate-400">
+                  <PlayCircle size={48} className="text-amber-400 animate-bounce mb-2" />
+                  <span className="text-xs font-semibold">Promotional Video Showcase</span>
+                </div>
+              )}
+            </div>
+
+            {/* Right: Content */}
+            <div className="w-full lg:w-2/5 flex flex-col gap-4 text-center lg:text-left">
+              <span className="self-center lg:self-start inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-400/30 px-3 py-1 text-[10px] uppercase font-bold tracking-wider text-amber-300">
+                <Sparkles size={12} className="text-amber-400" />
+                <span>Featured Video Ad</span>
+              </span>
+              <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                {settings?.videoAd?.title || 'Experience Premium Shopping'}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 font-medium leading-relaxed">
+                {settings?.videoAd?.subtitle || 'Discover luxury collections, authentic organic goods, and high-performance electronics.'}
+              </p>
+              {settings?.videoAd?.linkUrl && (
+                <Link
+                  to={settings.videoAd.linkUrl}
+                  className="mt-2 inline-flex items-center justify-center gap-2 rounded bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-6 py-3 text-xs transition-all shadow-lg active:scale-95 self-center lg:self-start"
+                >
+                  <span>{settings?.videoAd?.linkText || 'Explore Collection'}</span>
+                  <ArrowRight size={14} />
+                </Link>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* 4. FLASH SALE & OFFERS */}
       {flashSaleProduct && (
         <section className="rounded-xl border border-accent/30 bg-accent/5 p-6 md:p-8 flex flex-col md:flex-row items-center gap-8">
@@ -238,7 +298,7 @@ export default function Home() {
               <ArrowRight size={13} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
             {bestSellers.map((prod) => (
               <ProductCard key={prod._id} product={prod} />
             ))}
@@ -294,7 +354,7 @@ export default function Home() {
               <ArrowRight size={13} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
             {newArrivals.map((prod) => (
               <ProductCard key={prod._id} product={prod} />
             ))}
@@ -315,7 +375,7 @@ export default function Home() {
               <ArrowRight size={13} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
             {trending.map((prod) => (
               <ProductCard key={prod._id} product={prod} />
             ))}

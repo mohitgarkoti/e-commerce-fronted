@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -47,6 +47,7 @@ export default function Checkout() {
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const [loading, setLoading] = useState(false);
+  const isOrderPlaced = useRef(false);
 
   const schema = getCheckoutSchema(isAuthenticated);
   const {
@@ -70,7 +71,7 @@ export default function Checkout() {
   });
 
   useEffect(() => {
-    if (items.length === 0) {
+    if (items.length === 0 && !isOrderPlaced.current) {
       navigate('/cart');
     }
     fetchAddresses();
@@ -156,9 +157,10 @@ export default function Checkout() {
 
       if (paymentMethod === 'cod') {
         const order = orderRes.data.data.order;
-        if (!isAuthenticated) dispatch(clearGuestCart());
-        await refreshCart();
+        isOrderPlaced.current = true;
         navigate(`/order-confirmation?orderId=${order._id}`);
+        if (!isAuthenticated) dispatch(clearGuestCart());
+        refreshCart();
       } else if (paymentMethod === 'razorpay') {
         const { orderId, razorpayOrder, razorpayKey } = orderRes.data.data;
 
@@ -173,9 +175,10 @@ export default function Checkout() {
           };
           
           await api.post('/orders/verify', verifyPayload);
-          if (!isAuthenticated) dispatch(clearGuestCart());
-          await refreshCart();
+          isOrderPlaced.current = true;
           navigate(`/order-confirmation?orderId=${orderId}`);
+          if (!isAuthenticated) dispatch(clearGuestCart());
+          refreshCart();
         } else {
           // Open real Razorpay modal
           const sdkLoaded = await loadRazorpaySDK();
@@ -202,9 +205,10 @@ export default function Checkout() {
                 };
                 
                 await api.post('/orders/verify', verifyPayload);
-                if (!isAuthenticated) dispatch(clearGuestCart());
-                await refreshCart();
+                isOrderPlaced.current = true;
                 navigate(`/order-confirmation?orderId=${orderId}`);
+                if (!isAuthenticated) dispatch(clearGuestCart());
+                refreshCart();
               } catch (err) {
                 alert('Payment verification failed on server.');
               }

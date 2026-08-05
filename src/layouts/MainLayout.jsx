@@ -11,7 +11,7 @@ export default function MainLayout() {
       <Header />
 
       {/* Main Pages Content */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-6 md:px-8">
+      <main className="flex-1 w-full max-w-[1800px] mx-auto px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16 py-6">
         <Outlet />
       </main>
 

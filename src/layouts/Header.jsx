@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { Search, Heart, ShoppingBag, User as UserIcon, LogOut, ChevronDown, Menu, X, PhoneCall, Mail } from 'lucide-react';
+import { Search, Heart, ShoppingBag, User as UserIcon, LogOut, ChevronDown, Menu, X, PhoneCall, Mail, Sparkles } from 'lucide-react';
 import { useGlobal } from '../context/GlobalContext';
 import { logoutUser } from '../redux/authSlice';
 import useDebounce from '../hooks/useDebounce';
@@ -28,6 +28,7 @@ export default function Header() {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const categoryMenuRef = useRef(null);
+  const navDropdownRef = useRef(null);
 
   const debouncedSearch = useDebounce(searchQuery, 400);
   const searchRef = useRef(null);
@@ -52,7 +53,7 @@ export default function Header() {
     getSuggestions();
   }, [debouncedSearch]);
 
-  // Handle outside clicks to close search/profile dropdowns
+  // Handle outside clicks to close search/profile/category dropdowns
   useEffect(() => {
     function handleClickOutside(event) {
       if (searchRef.current && !searchRef.current.contains(event.target)) {
@@ -63,6 +64,9 @@ export default function Header() {
       }
       if (categoryMenuRef.current && !categoryMenuRef.current.contains(event.target)) {
         setCategoryMenuOpen(false);
+      }
+      if (navDropdownRef.current && !navDropdownRef.current.contains(event.target)) {
+        setActiveCategoryDropdown(null);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -95,30 +99,97 @@ export default function Header() {
   // Get total item count in cart
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
+  const festiveOffer = settings?.festiveOffer;
+  const isFestiveOfferVisible = Boolean(
+    festiveOffer &&
+    festiveOffer.enabled !== false &&
+    festiveOffer.enabled !== 'false' &&
+    festiveOffer.enabled !== 0
+  );
+
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-cream-dark shadow-sm glassmorphism">
-      {/* Top Banner Contact Details */}
-      <div className="hidden bg-[#0B1528] px-8 py-2 text-xs text-white md:flex md:justify-between md:items-center border-b border-white/10">
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
-            <PhoneCall size={13} className="text-accent-light" />
-            <span>Support: {settings?.contactInfo?.phone || '+91-8888888888'}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Mail size={13} className="text-accent-light" />
-            <span>{settings?.contactInfo?.email || 'support@garkoti.com'}</span>
+      
+      {/* DYNAMIC FESTIVE OFFER ANNOUNCEMENT BAR */}
+      {isFestiveOfferVisible && (
+        <div className="bg-gradient-to-r from-[#6A0DAD] via-[#D4AF37] to-[#8B0000] text-white py-1.5 px-4 text-center text-xs font-bold shadow-sm relative overflow-hidden transition-all duration-300">
+          <div className="mx-auto w-full max-w-[1800px] flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[9px] sm:text-[10px] uppercase font-extrabold tracking-wider border border-white/30 backdrop-blur-md text-amber-200">
+              <Sparkles size={11} className="text-amber-200 animate-spin" />
+              <span>{festiveOffer?.badgeText || 'FESTIVE OFFER'}</span>
+            </span>
+            <span className="tracking-wide text-white drop-shadow-sm text-[11px] sm:text-xs">
+              {festiveOffer?.text || '🎉 Special Festive Offer: Extra 20% OFF on all orders! Use Code: FESTIVE20'}
+            </span>
+            {festiveOffer?.linkUrl && (
+              <Link
+                to={festiveOffer.linkUrl}
+                className="underline hover:text-amber-200 font-extrabold text-[11px] whitespace-nowrap transition-colors ml-1"
+              >
+                {festiveOffer?.linkText || 'Shop Offers →'}
+              </Link>
+            )}
           </div>
         </div>
-        <div className="flex items-center gap-6 text-slate-300 font-medium">
-          <Link to="/about" className="hover:text-accent transition-colors">About Us</Link>
-          <Link to="/contact" className="hover:text-accent transition-colors">Contact Us</Link>
-          <Link to="/faqs" className="hover:text-accent transition-colors">FAQs</Link>
+      )}
+
+      {/* Top Banner Contact Details */}
+      <div className="hidden bg-[#0B1528] py-2 text-xs text-white md:block border-b border-white/10">
+        <div className="mx-auto w-full max-w-[1800px] px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16 flex justify-between items-center">
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2">
+              <PhoneCall size={13} className="text-accent-light" />
+              <span>Support: {settings?.contactInfo?.phone || '+91-8888888888'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Mail size={13} className="text-accent-light" />
+              <span>{settings?.contactInfo?.email || 'support@garkoti.com'}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-6 text-slate-300 font-medium">
+            <Link to="/contact" className="hover:text-accent transition-colors">Contact Us</Link>
+            {(settings?.socialLinks?.facebook || settings?.socialLinks?.instagram || settings?.socialLinks?.twitter || settings?.socialLinks?.youtube) && (
+              <div className="flex items-center gap-3 border-l border-white/20 pl-4">
+                {settings?.socialLinks?.facebook && (
+                  <a href={settings.socialLinks.facebook} target="_blank" rel="noreferrer" className="text-slate-300 hover:text-accent transition-colors" title="Facebook">
+                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                      <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z"/>
+                    </svg>
+                  </a>
+                )}
+                {settings?.socialLinks?.instagram && (
+                  <a href={settings.socialLinks.instagram} target="_blank" rel="noreferrer" className="text-slate-300 hover:text-accent transition-colors" title="Instagram">
+                    <svg className="w-3.5 h-3.5 stroke-current fill-none stroke-[2]" viewBox="0 0 24 24">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                  </a>
+                )}
+                {settings?.socialLinks?.twitter && (
+                  <a href={settings.socialLinks.twitter} target="_blank" rel="noreferrer" className="text-slate-300 hover:text-accent transition-colors" title="Twitter">
+                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                    </svg>
+                  </a>
+                )}
+                {settings?.socialLinks?.youtube && (
+                  <a href={settings.socialLinks.youtube} target="_blank" rel="noreferrer" className="text-slate-300 hover:text-accent transition-colors" title="YouTube">
+                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                      <path d="M23.498 6.163a3.003 3.003 0 0 0-2.11-2.108C19.53 3.5 12 3.5 12 3.5s-7.53 0-9.388.555A3.003 3.003 0 0 0 .502 6.163C0 8.07 0 12 0 12s0 3.93.502 5.837a3.003 3.003 0 0 0 2.11 2.108C4.47 20.5 12 20.5 12 20.5s7.53 0 9.388-.555a3.003 3.003 0 0 0 2.11-2.108C24 15.93 24 12 24 12s0-3.93-.502-5.837zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                    </svg>
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Main Header Container */}
-      <div className="flex items-center justify-between px-4 py-4 md:px-8 bg-white">
+      <div className="bg-white py-4">
+        <div className="mx-auto w-full max-w-[1800px] px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16 flex items-center justify-between">
         
         {/* Mobile menu trigger */}
         <button
@@ -327,10 +398,11 @@ export default function Header() {
           </div>
         </div>
       </div>
+      </div>
 
       {/* DYNAMIC MEGA MENU FOR DESKTOP */}
       <nav className="hidden border-t border-cream-dark bg-white md:block">
-        <div className="mx-auto max-w-7xl px-8 py-3 flex items-center justify-between">
+        <div className="mx-auto w-full max-w-[1800px] px-4 sm:px-6 md:px-10 lg:px-12 xl:px-16 py-3 flex items-center justify-between">
           
           {/* Left: Shop by Category Button */}
           <div className="flex items-center gap-4">
@@ -362,7 +434,7 @@ export default function Header() {
           </div>
 
           {/* Center: Main Navigation Links */}
-          <ul className="flex items-center gap-6">
+          <ul className="flex items-center gap-6" ref={navDropdownRef}>
             <li>
               <Link to="/" className="text-xs font-bold text-charcoal hover:text-accent transition-colors uppercase border-b-2 border-accent pb-1">
                 Home
@@ -370,30 +442,54 @@ export default function Header() {
             </li>
             {categories.slice(0, 6).map((cat) => {
               const catSubs = subCategories.filter((sub) => sub.category?._id === cat._id);
+              const isOpen = activeCategoryDropdown === cat._id;
 
               return (
                 <li
                   key={cat._id}
                   onMouseEnter={() => setActiveCategoryDropdown(cat._id)}
-                  onMouseLeave={() => setActiveCategoryDropdown(null)}
                   className="relative"
                 >
-                  <Link
-                    to={`/shop?category=${cat.slug}`}
-                    className="flex items-center gap-0.5 text-xs font-bold text-charcoal hover:text-accent transition-colors uppercase"
-                  >
-                    <span>{cat.name}</span>
-                    {catSubs.length > 0 && <ChevronDown size={12} />}
-                  </Link>
+                  <div className="flex items-center gap-1">
+                    <Link
+                      to={`/shop?category=${cat.slug}`}
+                      onClick={() => setActiveCategoryDropdown(null)}
+                      className="text-xs font-bold text-charcoal hover:text-accent transition-colors uppercase py-1"
+                    >
+                      {cat.name}
+                    </Link>
+
+                    {catSubs.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setActiveCategoryDropdown(isOpen ? null : cat._id);
+                        }}
+                        className="p-1 text-charcoal hover:text-accent focus:outline-none cursor-pointer"
+                        aria-label="Toggle Subcategories"
+                      >
+                        <ChevronDown
+                          size={13}
+                          className={`transition-transform duration-200 ${isOpen ? 'rotate-180 text-accent' : ''}`}
+                        />
+                      </button>
+                    )}
+                  </div>
 
                   {/* Dropdown list for subcategories */}
-                  {activeCategoryDropdown === cat._id && catSubs.length > 0 && (
-                    <div className="absolute left-0 mt-2 w-52 rounded-md border border-cream-dark bg-white py-2 shadow-lg z-50">
+                  {isOpen && catSubs.length > 0 && (
+                    <div
+                      className="absolute left-0 mt-1.5 w-52 rounded-md border border-cream-dark bg-white py-2 shadow-lg z-50 animate-in fade-in slide-in-from-top-1 duration-150"
+                      onMouseLeave={() => setActiveCategoryDropdown(null)}
+                    >
                       {catSubs.map((sub) => (
                         <Link
                           key={sub._id}
                           to={`/shop?subcategory=${sub.slug}`}
-                          className="block px-4 py-2 text-xs text-charcoal hover:bg-[#F8FAFC] transition-colors"
+                          onClick={() => setActiveCategoryDropdown(null)}
+                          className="block px-4 py-2 text-xs font-semibold text-charcoal hover:bg-[#F8FAFC] hover:text-accent transition-colors"
                         >
                           {sub.name}
                         </Link>
